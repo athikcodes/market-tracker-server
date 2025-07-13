@@ -81,6 +81,19 @@ app.get('/advertisements', verifyToken, async (req, res) => {
   }
 });
 
+
+//all highlight home page
+app.get('/advertisements/approved', async (req, res) => {
+  try {
+    const ads = await advertisementsCollection.find({ status: 'approved' }).toArray();
+    res.send(ads);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to fetch approved ads' });
+  }
+});
+
+
 // update an advertisement by ID
 app.patch('/advertisements/:id', verifyToken, async (req, res) => {
   const id = req.params.id;
@@ -168,11 +181,11 @@ app.get('/vendor/products/:email', verifyToken, async (req, res) => {
 // Admin: approve/deny ad
 app.patch('/advertisements/status/:id', verifyToken, async (req, res) => {
   const id = req.params.id;
-  const { status } = req.body; // status should be "approved" or "denied"
+  const { status, rejectionFeedback } = req.body;
   try {
     await advertisementsCollection.updateOne(
       { _id: new ObjectId(id) },
-      { $set: { status } }
+      { $set: { status, rejectionFeedback } }
     );
     res.send({ message: `Advertisement status updated to ${status}` });
   } catch (error) {
@@ -180,6 +193,7 @@ app.patch('/advertisements/status/:id', verifyToken, async (req, res) => {
     res.status(500).send({ message: 'Failed to update status' });
   }
 });
+
 
 
  //all order admin er
