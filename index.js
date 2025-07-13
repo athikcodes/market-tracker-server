@@ -38,6 +38,7 @@ async function run() {
     const watchlistCollection = db.collection('watchlist');
     const ordersCollection = db.collection('orders');
     const userCollection = db.collection('users')
+    const advertisementsCollection = db.collection('advertisements');
     
 
 
@@ -63,6 +64,123 @@ async function run() {
     });
   };
  // end jwt
+
+ //add advertisement route
+ // Advertisement collection
+
+// Vendor: Add advertisement
+
+// Admin: get all advertisements
+app.get('/advertisements', verifyToken, async (req, res) => {
+  try {
+    const ads = await advertisementsCollection.find().toArray();
+    res.send(ads);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to fetch ads' });
+  }
+});
+
+// update an advertisement by ID
+app.patch('/advertisements/:id', verifyToken, async (req, res) => {
+  const id = req.params.id;
+  const updatedData = req.body;
+  try {
+    const result = await advertisementsCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: updatedData }
+    );
+    res.send({ message: 'Advertisement updated', result });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to update ad' });
+  }
+});
+
+
+app.delete('/advertisements/:id', verifyToken, async (req, res) => {
+  const id = req.params.id;
+  try {
+    await advertisementsCollection.deleteOne({ _id: new ObjectId(id) });
+    res.send({ message: 'Advertisement deleted' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to delete ad' });
+  }
+});
+
+
+app.post('/advertisements', verifyToken, async (req, res) => {
+  try {
+    const ad = req.body;
+    ad.status = 'pending'; // default status
+    const result = await advertisementsCollection.insertOne(ad);
+    res.send({ message: 'Advertisement added', id: result.insertedId });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to add advertisement' });
+  }
+});
+
+//feedback all advertisement
+app.patch('/admin/products/deny/:id', verifyToken, async (req, res) => {
+  const id = req.params.id;
+  const { rejectionFeedback } = req.body;
+  try {
+    await productCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { status: 'denied', rejectionFeedback } }
+    );
+    res.send({ message: 'Product denied with feedback' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to deny product' });
+  }
+});
+
+
+
+// Vendor: My advertisements
+app.get('/advertisements/vendor/:email', verifyToken, async (req, res) => {
+  const email = req.params.email;
+  try {
+    const ads = await advertisementsCollection.find({ vendor_email: email }).toArray();
+    res.send(ads);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to fetch ads' });
+  }
+});
+
+//vendor feedback
+app.get('/vendor/products/:email', verifyToken, async (req, res) => {
+  const email = req.params.email;
+  try {
+    const products = await productCollection.find({ vendor_email: email }).toArray();
+    res.send(products);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to fetch vendor products' });
+  }
+});
+
+
+// Admin: approve/deny ad
+app.patch('/advertisements/status/:id', verifyToken, async (req, res) => {
+  const id = req.params.id;
+  const { status } = req.body; // status should be "approved" or "denied"
+  try {
+    await advertisementsCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: { status } }
+    );
+    res.send({ message: `Advertisement status updated to ${status}` });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to update status' });
+  }
+});
+
 
  //all order admin er
  // GET: all orders (admin)
