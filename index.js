@@ -65,6 +65,24 @@ async function run() {
   };
  // end jwt
 
+ //user role onujai secure
+
+ // get user role by email (secure)
+// get user role by email
+app.get('/users/:email/role', verifyToken, async (req, res) => {
+  const email = req.params.email;
+  try {
+    const user = await userCollection.findOne({ email });
+    if (!user) return res.status(404).send({ message: 'User not found' });
+    res.send({ role: user.role });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to get user role' });
+  }
+});
+
+
+
  //add advertisement route
  // Advertisement collection
 
@@ -298,8 +316,11 @@ app.put('/users', async (req, res) => {
 
   try {
     const filter = { email };
-    const update = { $set: { name, email, role: 'user' } };
-    const options = { upsert: true };  // না থাকলে insert করবে
+    const update = {
+      $setOnInsert: { role: 'user' },   // নতুন user insert হলে শুধু তখন role দিবে
+      $set: { name, email }
+    };
+    const options = { upsert: true };
     await userCollection.updateOne(filter, update, options);
     res.send({ message: 'User saved/updated successfully' });
   } catch (error) {
@@ -310,12 +331,19 @@ app.put('/users', async (req, res) => {
 
 
 
+
 // PATCH: toggle admin role
+// PATCH: toggle admin role (with super admin protection)
 app.patch('/users/admin/:id', verifyToken, async (req, res) => {
   const userId = req.params.id;
   try {
     const user = await userCollection.findOne({ _id: new ObjectId(userId) });
     if (!user) return res.status(404).send({ message: 'User not found' });
+
+    // 🛡️ Protect super admin (use your fixed email)
+    if (user.email === 'admin@gmail.com') {
+      return res.status(403).send({ message: 'Cannot change super admin role' });
+    }
 
     const newRole = user.role === 'admin' ? 'user' : 'admin';
     await userCollection.updateOne(
@@ -324,23 +352,32 @@ app.patch('/users/admin/:id', verifyToken, async (req, res) => {
     );
     res.send({ message: `Role changed to ${newRole}` });
   } catch (error) {
+    console.error(error);
     res.status(500).send({ message: 'Failed to toggle admin role' });
   }
 });
 
+
 // vendor toggle
 app.patch('/users/vendor/:id', verifyToken, async (req, res) => {
-  const id = req.params.id;
+  const userId = req.params.id;
   try {
-    const user = await userCollection.findOne({ _id: new ObjectId(id) });
+    const user = await userCollection.findOne({ _id: new ObjectId(userId) });
     if (!user) return res.status(404).send({ message: 'User not found' });
+
+    if (user.email === 'admin@gmail.com') {
+      return res.status(403).send({ message: 'Cannot change super admin role' });
+    }
+
     const newRole = user.role === 'vendor' ? 'user' : 'vendor';
-    await userCollection.updateOne({ _id: new ObjectId(id) }, { $set: { role: newRole } });
+    await userCollection.updateOne({ _id: new ObjectId(userId) }, { $set: { role: newRole } });
     res.send({ message: `Role changed to ${newRole}` });
   } catch (error) {
-    res.status(500).send({ message: 'Failed to change vendor role' });
+    console.error(error);
+    res.status(500).send({ message: 'Failed to toggle vendor role' });
   }
 });
+
 
 // search toggle
 app.get('/users/search', verifyToken, async (req, res) => {
@@ -371,7 +408,8 @@ app.get('/users/search', verifyToken, async (req, res) => {
 
     
     // GET: All Approved Products
-    app.get('/products', async (req, res) => {
+// server.js or your routes file
+app.get('/products', async (req, res) => {
   try {
     const { sort, startDate, endDate } = req.query;
 
@@ -379,37 +417,32 @@ app.get('/users/search', verifyToken, async (req, res) => {
 
     if (startDate && endDate) {
       filter.date = {
-        $gte: new Date(startDate),
-        $lte: new Date(endDate)
+        $gte: startDate,
+        $lte: endDate,
       };
     }
 
+    // Sorting option
     let sortOption = {};
     if (sort === 'price_asc') {
-      sortOption = { firstItemPrice: 1 };
+      sortOption = { "items.0.price": 1 };  // Sort by first item's price ascending
     } else if (sort === 'price_desc') {
-      sortOption = { firstItemPrice: -1 };
+      sortOption = { "items.0.price": -1 }; // Sort by first item's price descending
     } else {
-      sortOption = { date: -1 };
+      sortOption = { date: -1 };  // Sort by date descending (newest first)
     }
 
-    const products = await productCollection.aggregate([
-      { $match: filter },
-      {
-        $addFields: {
-          firstItemPrice: { $arrayElemAt: ["$items.price", 0] }
-        }
-      },
-      { $sort: sortOption }
-    ]).toArray();
+    const products = await productCollection.find(filter).sort(sortOption).toArray();
 
     res.send(products);
-
   } catch (error) {
-    console.error(error);
+    console.error('Error fetching products:', error);
     res.status(500).send({ message: 'Server error while fetching products.' });
   }
 });
+
+
+
 
 // all vender route backend code 
 // vendors add product
