@@ -63,6 +63,30 @@ async function run() {
       next();
     });
   };
+
+  const verifyAdmin = async (req, res, next) => {
+  try {
+    const decodedEmail = req.decoded.email;
+    if (!decodedEmail) return res.status(403).send({ message: 'Forbidden' });
+
+    // Find user by email in DB
+    const user = await userCollection.findOne({ email: decodedEmail });
+    if (!user) return res.status(404).send({ message: 'User not found' });
+
+    if (user.role !== 'admin') {
+      return res.status(403).send({ message: 'Forbidden: Admins only' });
+    }
+
+    // User is admin, proceed
+    next();
+  } catch (error) {
+    console.error('verifyAdmin error:', error);
+    res.status(500).send({ message: 'Internal Server Error' });
+  }
+};
+
+
+
  // end jwt
 
  //user role onujai secure
@@ -89,7 +113,7 @@ app.get('/users/:email/role', verifyToken, async (req, res) => {
 // Vendor: Add advertisement
 
 // Admin: get all advertisements
-app.get('/advertisements', verifyToken, async (req, res) => {
+app.get('/advertisements', verifyToken,verifyAdmin, async (req, res) => {
   try {
     const ads = await advertisementsCollection.find().toArray();
     res.send(ads);
@@ -113,7 +137,7 @@ app.get('/advertisements/approved', async (req, res) => {
 
 
 // update an advertisement by ID
-app.patch('/advertisements/:id', verifyToken, async (req, res) => {
+app.patch('/advertisements/:id', verifyToken,verifyAdmin, async (req, res) => {
   const id = req.params.id;
   const updatedData = req.body;
   try {
@@ -129,7 +153,7 @@ app.patch('/advertisements/:id', verifyToken, async (req, res) => {
 });
 
 
-app.delete('/advertisements/:id', verifyToken, async (req, res) => {
+app.delete('/advertisements/:id', verifyToken,verifyAdmin, async (req, res) => {
   const id = req.params.id;
   try {
     await advertisementsCollection.deleteOne({ _id: new ObjectId(id) });
@@ -409,7 +433,7 @@ app.get('/users/search', verifyToken, async (req, res) => {
     
     // GET: All Approved Products
 // server.js or your routes file
-app.get('/products', async (req, res) => {
+app.get('/products',verifyToken, async (req, res) => {
   try {
     const { sort, startDate, endDate } = req.query;
 
