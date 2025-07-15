@@ -46,11 +46,7 @@ async function run() {
     const userCollection = db.collection('users')
     const advertisementsCollection = db.collection('advertisements');
     
-
-
-    //all jwt toke
-
-    // ✅ JWT issue route
+    // JWT issue route
     app.post('/jwt', (req, res) => {
     const user = req.body;  // { email: '...' }
     const token = jwt.sign(user, process.env.JWT_SECRET, { expiresIn: '7d' });
@@ -58,8 +54,8 @@ async function run() {
     });
 
 
-// ✅ JWT verify middleware
-  const verifyToken = (req, res, next) => {
+    // JWT verify middleware
+    const verifyToken = (req, res, next) => {
     const authHeader = req.headers.authorization;
     if (!authHeader) return res.status(401).send({ message: 'Unauthorized' });
     const token = authHeader.split(' ')[1];
@@ -93,9 +89,6 @@ async function run() {
 
  // end jwt
 
-
-
- // get user role by email (secure)
 // get user role by email
 app.get('/users/:email/role', verifyToken, async (req, res) => {
   const email = req.params.email;
@@ -109,12 +102,6 @@ app.get('/users/:email/role', verifyToken, async (req, res) => {
   }
 });
 
-
-
- //add advertisement route
- // Advertisement collection
-
-// Vendor: Add advertisement
 
 // Admin: get all advertisements
 app.get('/advertisements', verifyToken,verifyAdmin, async (req, res) => {
