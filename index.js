@@ -91,11 +91,9 @@ async function run() {
   }
 };
 
-
-
  // end jwt
 
- //user role onujai secure
+
 
  // get user role by email (secure)
 // get user role by email
