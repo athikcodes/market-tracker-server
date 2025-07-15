@@ -424,37 +424,49 @@ app.get('/users/search', verifyToken, async (req, res) => {
     
     // GET: All Approved Products
 // server.js or your routes file
-app.get('/products',verifyToken, async (req, res) => {
+// GET: All Approved Products with sorting & date filter
+// server.js বা যেখানে তোমার route আছে
+app.get('/products', verifyToken, async (req, res) => {
   try {
     const { sort, startDate, endDate } = req.query;
 
-    const filter = { status: "approved" };
+    // Filter: only approved products
+    const match = { status: "approved" };
 
+    // Date filter
     if (startDate && endDate) {
-      filter.date = {
-        $gte: startDate,
-        $lte: endDate,
-      };
+      match.date = { $gte: startDate, $lte: endDate };
     }
 
-    // Sorting option
-    let sortOption = {};
-    if (sort === 'price_asc') {
-      sortOption = { "items.0.price": 1 };  // Sort by first item's price ascending
-    } else if (sort === 'price_desc') {
-      sortOption = { "items.0.price": -1 }; // Sort by first item's price descending
+    const pipeline = [
+      { $match: match },
+      {
+        // Calculate total price by summing items[].price
+        $addFields: {
+          totalPrice: { $sum: "$items.price" }
+        }
+      }
+    ];
+
+    // Apply sorting
+    if (sort === "price_asc") {
+      pipeline.push({ $sort: { totalPrice: 1 } });
+    } else if (sort === "price_desc") {
+      pipeline.push({ $sort: { totalPrice: -1 } });
     } else {
-      sortOption = { date: -1 };  // Sort by date descending (newest first)
+      // Default: latest date first
+      pipeline.push({ $sort: { date: -1 } });
     }
 
-    const products = await productCollection.find(filter).sort(sortOption).toArray();
-
+    const products = await productCollection.aggregate(pipeline).toArray();
     res.send(products);
   } catch (error) {
-    console.error('Error fetching products:', error);
-    res.status(500).send({ message: 'Server error while fetching products.' });
+    console.error("Error fetching products:", error);
+    res.status(500).send({ message: "Server error while fetching products" });
   }
 });
+
+
 
 
 
