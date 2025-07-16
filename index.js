@@ -228,8 +228,6 @@ app.patch('/advertisements/status/:id', verifyToken, async (req, res) => {
 });
 
 
-
- //all order admin er
  // GET: all orders (admin)
 app.get('/admin/orders', verifyToken, async (req, res) => {
   try {
@@ -243,8 +241,6 @@ app.get('/admin/orders', verifyToken, async (req, res) => {
 
 
 //admin er all product
-
-
 // approve product
 app.patch('/admin/products/approve/:id', verifyToken, async (req, res) => {
   const id = req.params.id;
@@ -278,7 +274,7 @@ app.post('/products/vendor', verifyToken, async (req, res) => {
 });
 
 
-// server.js বা app.js এর মধ্যে
+
 app.get('/admin/products', verifyToken, async (req, res) => {
   try {
     const products = await productCollection.find().toArray();
