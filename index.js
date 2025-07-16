@@ -66,26 +66,26 @@ async function run() {
     });
   };
 
-  const verifyAdmin = async (req, res, next) => {
-  try {
-    const decodedEmail = req.decoded.email;
-    if (!decodedEmail) return res.status(403).send({ message: 'Forbidden' });
+//   const verifyAdmin = async (req, res, next) => {
+//   try {
+//     const decodedEmail = req.decoded.email;
+//     if (!decodedEmail) return res.status(403).send({ message: 'Forbidden' });
 
-    // Find user by email in DB
-    const user = await userCollection.findOne({ email: decodedEmail });
-    if (!user) return res.status(404).send({ message: 'User not found' });
+//     // Find user by email in DB
+//     const user = await userCollection.findOne({ email: decodedEmail });
+//     if (!user) return res.status(404).send({ message: 'User not found' });
 
-    if (user.role !== 'admin') {
-      return res.status(403).send({ message: 'Forbidden: Admins only' });
-    }
+//     if (user.role !== 'admin') {
+//       return res.status(403).send({ message: 'Forbidden: Admins only' });
+//     }
 
-    // User is admin, proceed
-    next();
-  } catch (error) {
-    console.error('verifyAdmin error:', error);
-    res.status(500).send({ message: 'Internal Server Error' });
-  }
-};
+//     // User is admin, proceed
+//     next();
+//   } catch (error) {
+//     console.error('verifyAdmin error:', error);
+//     res.status(500).send({ message: 'Internal Server Error' });
+//   }
+// };
 
  // end jwt
 
@@ -104,7 +104,7 @@ app.get('/users/:email/role', verifyToken, async (req, res) => {
 
 
 // Admin: get all advertisements
-app.get('/advertisements', verifyToken,verifyAdmin, async (req, res) => {
+app.get('/advertisements', verifyToken, async (req, res) => {
   try {
     const ads = await advertisementsCollection.find().toArray();
     res.send(ads);
@@ -128,7 +128,7 @@ app.get('/advertisements/approved', async (req, res) => {
 
 
 // update an advertisement by ID
-app.patch('/advertisements/:id', verifyToken,verifyAdmin, async (req, res) => {
+app.patch('/advertisements/:id', verifyToken, async (req, res) => {
   const id = req.params.id;
   const updatedData = req.body;
   try {
@@ -144,7 +144,7 @@ app.patch('/advertisements/:id', verifyToken,verifyAdmin, async (req, res) => {
 });
 
 
-app.delete('/advertisements/:id', verifyToken,verifyAdmin, async (req, res) => {
+app.delete('/advertisements/:id', verifyToken, async (req, res) => {
   const id = req.params.id;
   try {
     await advertisementsCollection.deleteOne({ _id: new ObjectId(id) });
