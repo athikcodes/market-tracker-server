@@ -4,11 +4,8 @@ const dotenv = require("dotenv");
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const jwt = require('jsonwebtoken');
 const admin = require("firebase-admin");
-
 dotenv.config();
-
 const stripe = require('stripe')(process.env.PAYMENT_PASSKEY);
-
 const app = express();
 const port = process.env.PORT || 5000;
 
@@ -20,7 +17,7 @@ const decodedKey = Buffer.from(process.env.FB_SERVICE_KEY, 'base64').toString('u
 const service = JSON.parse(decodedKey);
 
 admin.initializeApp({
-  credential: admin.credential.cert(service)
+credential: admin.credential.cert(service)
 });
 
 
@@ -488,16 +485,7 @@ app.put('/products/:id',verifyToken, async (req, res) => {
 });
 
 
-
-
-
-
-
-
-
-
 //view price trend
-
 app.get('/tracked-products',verifyToken, async (req, res) => {
   try {
     const products = await productCollection
@@ -514,23 +502,19 @@ app.get('/tracked-products',verifyToken, async (req, res) => {
 });
 
 
-
-
-
-
-    //add to wathlist
-    app.post("/watchlist", async (req, res) => {
+//add to wathlist
+  app.post("/watchlist", async (req, res) => {
   try {
-    const watchItem = req.body;
-    const result = await watchlistCollection.insertOne(watchItem);
-    res.send({ insertedId: result.insertedId });
+  const watchItem = req.body;
+  const result = await watchlistCollection.insertOne(watchItem);
+  res.send({ insertedId: result.insertedId });
   } catch (error) {
-    console.error("Error adding to watchlist:", error);
-    res.status(500).send({ error: "Failed to add to watchlist" });
+  console.error("Error adding to watchlist:", error);
+  res.status(500).send({ error: "Failed to add to watchlist" });
   }
 });
 
-    //add to email watchlist
+    // get to email watchlist
     app.get('/watchlist/:email', async (req, res) => {
     const email = req.params.email;
     const result = await watchlistCollection.find({ user_email: email }).toArray();
@@ -538,7 +522,7 @@ app.get('/tracked-products',verifyToken, async (req, res) => {
   });
 
 
-  //delete watchlist
+  // delete watchlist
   app.delete('/watchlist/:id', async (req, res) => {
   const id = req.params.id;
   try {
@@ -561,8 +545,8 @@ app.get('/tracked-products',verifyToken, async (req, res) => {
     res.send(result);
     });
 
-    //review id
-    // GET /reviews/:product_id
+    
+  // GET /reviews/:product_id
   app.get('/reviews/:product_id', async (req, res) => {
   const productId = req.params.product_id;
   const result = await reviewsCollection.find({ product_id: productId }).toArray();
@@ -592,6 +576,7 @@ app.get('/tracked-products',verifyToken, async (req, res) => {
   }
 });
 
+
 //all order
 app.post('/orders', async (req, res) => {
   const order = req.body;
@@ -602,7 +587,6 @@ app.post('/orders', async (req, res) => {
 
 
 // GET all orders for a user by email
-
 app.get('/orders/:email', async (req, res) => {
   const email = req.params.email;
   try {
@@ -612,13 +596,6 @@ app.get('/orders/:email', async (req, res) => {
     res.status(500).send({ error: 'Failed to fetch orders' });
   }
 });
-
-
-
-
-
-
-
 
 
 
@@ -637,15 +614,9 @@ app.get('/orders/:email', async (req, res) => {
   }
 });
 
-//details
-// app.get('/products/:id', async (req, res) => {
-//   const id = req.params.id;
-//   const product = await productCollection.findOne({ _id: new ObjectId(id) });
-//   res.send(product);
-// });
 
 
-// all details details
+// all details 
 app.get('/products/:id', async (req, res) => {
   const id = req.params.id;
   try {
@@ -660,18 +631,14 @@ app.get('/products/:id', async (req, res) => {
 });
 
 
-
-    
     // await client.db("admin").command({ ping: 1 });
     // console.log("Pinged your deployment. You successfully connected to MongoDB!");
-  } finally {
+    } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
   }
 }
 run().catch(console.dir);
-
-
 
 
 app.get("/", (req, res) => {
