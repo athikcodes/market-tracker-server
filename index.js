@@ -274,7 +274,6 @@ app.post('/products/vendor', verifyToken, async (req, res) => {
 });
 
 
-
 app.get('/admin/products', verifyToken, async (req, res) => {
   try {
     const products = await productCollection.find().toArray();
@@ -285,31 +284,8 @@ app.get('/admin/products', verifyToken, async (req, res) => {
   }
 });
 
-// delete button
-// Delete product by id (admin/vendor)
 
-
-
-
-// PATCH: update product status
-//     app.patch('/products/status/:id', verifyToken, async (req, res) => {
-//     const id = req.params.id;
-//     const { status } = req.body;
-//     try {
-//     const result = await productCollection.updateOne(
-//       { _id: new ObjectId(id) },
-//       { $set: { status } }
-//     );
-//     res.send({ message: "Product status updated", result });
-//   } catch (error) {
-//     res.status(500).send({ message: "Failed to update product status" });
-//   }
-// });
-
-
- //make admin, role hobe
- // GET all users
-
+// make admin GET all users
 app.get('/users', verifyToken, async (req, res) => {
   try {
     const users = await userCollection.find().toArray();
@@ -318,6 +294,7 @@ app.get('/users', verifyToken, async (req, res) => {
     res.status(500).send({ message: 'Failed to fetch users' });
   }
 });
+
 
 // add new user (if not exist)
 // POST or PUT: login এর পরে call, user না থাকলে add করবে, থাকলে কিছু করবেই না বা update করবে
@@ -341,9 +318,6 @@ app.put('/users', async (req, res) => {
 });
 
 
-
-
-// PATCH: toggle admin role
 // PATCH: toggle admin role (with super admin protection)
 app.patch('/users/admin/:id', verifyToken, async (req, res) => {
   const userId = req.params.id;
@@ -396,7 +370,7 @@ app.get('/users/search', verifyToken, async (req, res) => {
 
   try {
     if (!query) {
-      return res.send([]); // empty query দিলে empty array return
+      return res.send([]); 
     }
 
     // search by name or email (case-insensitive)
@@ -417,11 +391,7 @@ app.get('/users/search', verifyToken, async (req, res) => {
 
 
 
-    
-    // GET: All Approved Products
-// server.js or your routes file
 // GET: All Approved Products with sorting & date filter
-// server.js বা যেখানে তোমার route আছে
 app.get('/products', verifyToken, async (req, res) => {
   try {
     const { sort, startDate, endDate } = req.query;
@@ -463,14 +433,7 @@ app.get('/products', verifyToken, async (req, res) => {
 });
 
 
-
-
-
-
-// all vender route backend code 
-// vendors add product
-
-// POST /products
+// all vender route backend code, vendors add product
 app.post('/products/vendor',verifyToken, async (req, res) => {
   try {
     const product = req.body;
