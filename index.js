@@ -42,6 +42,8 @@ async function run() {
     const ordersCollection = db.collection('orders');
     const userCollection = db.collection('users')
     const advertisementsCollection = db.collection('advertisements');
+    const offersCollection = db.collection('offers');
+
     
     // JWT issue route
     app.post('/jwt', (req, res) => {
@@ -85,6 +87,32 @@ async function run() {
 // };
 
  // end jwt
+ 
+ 
+// optional offer Add new offer (Admin)
+app.post('/offers', verifyToken, async (req, res) => {
+  try {
+    const offer = req.body;
+    offer.date = new Date().toISOString(); // add date
+    const result = await offersCollection.insertOne(offer);
+    res.send({ message: 'Offer added successfully', id: result.insertedId });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to add offer' });
+  }
+});
+
+// Get all offers (public)
+app.get('/offers', async (req, res) => {
+  try {
+    const offers = await offersCollection.find().sort({ date: -1 }).toArray();
+    res.send(offers);
+  } catch (error) {
+    console.error(error);
+    res.status(500).send({ message: 'Failed to fetch offers' });
+  }
+});
+
 
 // get user role by email
 app.get('/users/:email/role', verifyToken, async (req, res) => {
